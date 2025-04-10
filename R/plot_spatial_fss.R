@@ -85,8 +85,9 @@ plot_spatial_fss <- function(
       pt    <- paste0(paste0(unique(plot_data$model),collapse=","),
                       " compared to ",ref_model)
     } else {
-      c_low <- "red"
-      c_mid <- "yellow"
+      score <- "fss"
+      c_low <- "lightgrey"
+      c_mid <- "white"
       c_hig <- "darkgreen"
       c_lim <- c(0,1)
       mid   <- 0.5
