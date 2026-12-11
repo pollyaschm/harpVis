@@ -9,6 +9,10 @@
 #' @param point_size The size of points to plot.
 #' @param line_width The width of lines to plot. The default is 1.
 #' @param num_facet_cols Number of columns in the faceted plot.
+#' @param fss_average How to combine the FSS of the individual cases
+#'   (forecast dates / lead times):
+#'   "mean" (default): the arithmetic mean of the per-case FSS
+#'   "aggregated": FSS of the pooled components {1 - sum(fbs) / sum(fbs_ref)}
 
 plot_spatial_fss <- function(
   plot_data,
@@ -19,12 +23,24 @@ plot_spatial_fss <- function(
   line_width        = 1,
   num_facet_cols    = NULL,
   ref_model         = NULL,
+  fss_average       = c("mean", "aggregated")
 
   ...) {
+
+  fss_average <- match.arg(fss_average)
 
   if (is.null(plot_data)) stop("No data found.")
   if (any(!is.element(c("threshold", "scale", "fss"), names(plot_data)))) {
     stop("plot_data must have columns named threshold, scale and fss !")
+  }
+
+  if (fss_average == "aggregated" &&
+      any(!is.element(c("fbs", "fbs_ref"), names(plot_data)))) {
+    stop(
+      "fss_average = \"aggregated\" needs columns fbs and fbs_ref in plot_data.\n",
+      "Re-run harpSpatial::verify_spatial() with a harpSpatial version that ",
+      "stores them, or use fss_average = \"mean\"."
+    )
   }
 
   if (colour_by == "fss" || colour_by == "auto" || is.na(colour_by)) {
@@ -49,13 +65,33 @@ plot_spatial_fss <- function(
   }
 
   ### calculate mean of every threshold/scale pair
-  plot_data <- plot_data %>%
-               dplyr::group_by(model, prm, threshold, scale) %>%
-               dplyr::summarize(
-				num_cases = dplyr::n(),
-				"fss" = if (all(is.na(fss))) NA_real_ else mean(fss, na.rm = TRUE),
-				.groups = "drop"
-	       )
+  if (fss_average == "aggregated") {
+    # Aggregated FSS: pool fbs and fbs_ref over all cases, then compute one
+    # FSS = 1 - sum(fbs) / sum(fbs_ref). Cases without events in either field
+    # (fbs_ref == 0) add nothing, instead of entering a mean as fss = 0.
+    # NA if there is no usable case or no events at all.
+    plot_data <- plot_data %>%
+                 dplyr::group_by(model, prm, threshold, scale) %>%
+                 dplyr::summarize(
+		   num_cases = sum(!is.na(fbs) & !is.na(fbs_ref)),   # num_cases aggregated
+                   "fss" = {
+                     ok  <- !is.na(fbs) & !is.na(fbs_ref)
+                     den <- sum(fbs_ref[ok])
+                     if (!any(ok) || den <= 0) NA_real_ else 1 - sum(fbs[ok]) / den
+                   },
+                   .groups = "drop"
+                 )
+    score_name <- paste(score_name, "(aggregated)")
+  } else {
+    ### calculate mean of every threshold/scale pair
+    plot_data <- plot_data %>%
+                 dplyr::group_by(model, prm, threshold, scale) %>%
+                 dplyr::summarize(
+	           num_cases = sum(!is.na(fss)),                     # num_cases mean
+                   "fss" = if (all(is.na(fss))) NA_real_ else mean(fss, na.rm = TRUE),
+                   .groups = "drop"
+                 )
+  }
   
   pt <- paste0(unique(plot_data$model),collapse=",")
   if (plot_type == "area") {
@@ -77,8 +113,12 @@ plot_spatial_fss <- function(
                                      ref_data,
                                      by=setdiff(names(plot_data),c("fss","model","num_cases")),
                                      relationship = "many-to-many") %>% 
-        dplyr::mutate(fss_diff = fss - fss_ref,
-                      num_cases_diff = num_cases - num_cases_ref)
+
+      dplyr::mutate(fss_diff = fss - fss_ref,
+                      num_cases_diff = if ("num_cases_ref" %in% names(dplyr::cur_data()))
+                                         num_cases - num_cases_ref else NA_real_)
+      score_name <- paste(score_name, "Diff")
+      score <- "fss_diff"
       c_low <- "red"
       c_mid <- "white"
       c_hig <- "blue"
