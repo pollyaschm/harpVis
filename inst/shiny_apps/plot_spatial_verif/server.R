@@ -156,15 +156,16 @@ server <- function(input, output, session) {
     req(input$showdata)
     # This if avoids error when changing selected file
     if (nrow(filein()) == 1) { 
-      score <- isolate(input$score)
-      models <- isolate(input$model)
-      ref_model <- isolate(input$ref_model)
-      leadtimes <- isolate(input$leadtime)
-      cycles    <- isolate(input$cycle)
+      score        <- isolate(input$score)
+      models       <- isolate(input$model)
+      ref_model    <- isolate(input$ref_model)
+      fss_average  <- isolate(input$fss_average)
+      leadtimes    <- isolate(input$leadtime)
+      cycles       <- isolate(input$cycle)
       fcdate_range <- isolate(input$dates)
   #    thresholds <- isolate(input$threshold) #TODO, coming with plotting options
-  #    scales <- isolate(input$scale)         #TODO, coming with plotting options
-      params <- isolate(input$param)
+  #    scales     <- isolate(input$scale)         #TODO, coming with plotting options
+      params       <- isolate(input$param)
       
       fcbdate <- fcdate_range[1]
       fcedate <- fcdate_range[2]
@@ -182,7 +183,8 @@ server <- function(input, output, session) {
       #plot_opts = ...                        # TODO, include plotting options to interface
 
       harpVis:::plot_spatial_verif(verif_data, {{score}}, filter_by = filter_by,
-                                   plot_opts = list(ref_model = ref_model))
+                                   plot_opts = list(ref_model   = ref_model,
+						    fss_average = fss_average))
     } else {
       return()
     }

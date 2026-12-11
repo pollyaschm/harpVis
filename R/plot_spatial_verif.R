@@ -38,6 +38,7 @@
 #' @examples
 #' plot_spatial_verif(verif_data, 'SAL')
 #' plot_spatial_verif(verif_data, 'FSS')
+#' plot_spatial_verif(verif_data, 'FSS', plot_opts = list(fss_aver = "aggregated"))
 #' plot_spatial_verif(verif_data, 'NACT')
 #' plot_spatial_verif(verif_data, 'NACT', plot_opts = list(nact_scores = list("pod", "far"), colour_by = "scale"))
 #' plot_spatial_verif(verif_data, 'mse')

@@ -100,6 +100,11 @@ ui <- shiny::tags$html(
                               choices = list("NA" = 1),
                               selected = 1,
                               multiple = FALSE),
+		               radioButtons("fss_average",
+					    "FSS averaging over cases",
+					    choices = list("Mean of FSS" = "mean",
+							   "Aggregated FSS" = "aggregated"),
+					    selected = "mean"),
                 ),
             
                 # Input: Select cycles
