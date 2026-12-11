@@ -23,7 +23,7 @@ plot_spatial_fss <- function(
   line_width        = 1,
   num_facet_cols    = NULL,
   ref_model         = NULL,
-  fss_average       = c("mean", "aggregated")
+  fss_average       = c("mean", "aggregated"),
 
   ...) {
 
