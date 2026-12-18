@@ -52,7 +52,7 @@ plot_spatial_sal <- function(
   show_stats        = FALSE,
   models            = NULL,
   shapes            = c(16, 8, 17, 15, 18, 3, 4, 1, 2, 0),
-  L_limits          = c(0, 2),
+  L_limits          = NULL,
   L_colours         = c("darkblue", "yellow", "red"),
   L_midpoint        = NULL,
   facet_by          = NULL,
@@ -169,7 +169,7 @@ plot_spatial_sal <- function(
                    fill = quantile_label),
       inherit.aes = FALSE,
       colour      = if (one_model_per_panel) NA else "grey40",
-      alpha       = if (one_model_per_panel) 0.01 else 0.05
+      alpha       = if (one_model_per_panel) 0.4 else 0.2
     ) +
     ggplot2::geom_hline(yintercept = 0, colour = "grey80") +
     ggplot2::geom_vline(xintercept = 0, colour = "grey80") +
@@ -179,7 +179,7 @@ plot_spatial_sal <- function(
     ggplot2::scale_fill_manual("",
                                values = "grey80",
                                guide  = ggplot2::guide_legend(
-                                 override.aes = list(alpha = 0.3))) +
+                                 override.aes = list(alpha = 0.4))) +
     ggplot2::coord_cartesian(xlim = c(-xylim, xylim),
                              ylim = c(-xylim, xylim),
                              clip = "off")

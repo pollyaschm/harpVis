@@ -198,7 +198,7 @@ server <- function(input, output, session) {
           fw <- 1200
           fh <- 800
         } else if (isolate(input$score) == "SAL") {
-          sal_facet <- isolate(input$sal_facet)
+          sal_facet <- input$sal_facet
           n_mod <- length(isolate(input$model))
           n_ldt <- length(isolate(input$leadtime))
           n_col <- switch(sal_facet,
@@ -270,14 +270,17 @@ server <- function(input, output, session) {
                         nact_scores = nact_score,
                         fss_average = fss_average)
       if (score == "SAL") {
-        sal_facet <- isolate(input$sal_facet)
+        sal_facet <- input$sal_facet
         plot_opts$facet_by <- switch(sal_facet,
                                      "model"    = "model",
                                      "leadtime" = "leadtime",
                                      "both"     = c("model", "leadtime"),
                                      NULL)
-        plot_opts$show_stats <- isolate(input$sal_show_stats)
-        if (isTRUE(isolate(input$sal_fixed_axes))) plot_opts$xylim <- 2
+        plot_opts$show_stats <- input$sal_show_stats
+        if (isTRUE(input$sal_fixed_axes)) {
+		plot_opts$xylim <- 2         # S and L: -2 to 2
+		plot_opts$L_limits <- c(0,2) # L: 0 to 2
+	}
       }
 
       harpVis:::plot_spatial_verif(verif_data, {{score}}, filter_by = filter_by,
