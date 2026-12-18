@@ -143,7 +143,7 @@ ui <- shiny::tags$html(
                                              "Model and lead time" = "both"),
                               selected = "none"),
                   checkboxInput("sal_fixed_axes", 
-				"SAL: fixed axes", FALSE),
+				"L: fixed legend", FALSE),
                   checkboxInput("sal_show_stats", "SAL: show median/mean", FALSE),
                 ),
 
