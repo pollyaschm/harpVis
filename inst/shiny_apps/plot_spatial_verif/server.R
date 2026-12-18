@@ -197,6 +197,23 @@ server <- function(input, output, session) {
         if (length(isolate(input$model)) > 2) {
           fw <- 1200
           fh <- 800
+        } else if (isolate(input$score) == "SAL") {
+          sal_facet <- isolate(input$sal_facet)
+          n_mod <- length(isolate(input$model))
+          n_ldt <- length(isolate(input$leadtime))
+          n_col <- switch(sal_facet,
+                          "model"    = n_mod,
+                          "leadtime" = n_ldt,
+                          "both"     = n_ldt,
+                          1)
+          n_row <- if (sal_facet == "both") n_mod else 1
+          # facet_wrap wraps long rows; keep panels roughly 400 px wide
+          if (sal_facet %in% c("model", "leadtime") && n_col > 4) {
+            n_row <- ceiling(n_col / 4)
+            n_col <- 4
+          }
+          fw <- max(1000, 400 * n_col + 250)
+          fh <- max(600, 380 * n_row + 150)
         }
       } 
       list("fw" = fw,
@@ -249,11 +266,23 @@ server <- function(input, output, session) {
                        vars(threshold %in% thresholds))
       }
 
+      plot_opts <- list(ref_model   = ref_model,
+                        nact_scores = nact_score,
+                        fss_average = fss_average)
+      if (score == "SAL") {
+        sal_facet <- isolate(input$sal_facet)
+        plot_opts$facet_by <- switch(sal_facet,
+                                     "model"    = "model",
+                                     "leadtime" = "leadtime",
+                                     "both"     = c("model", "leadtime"),
+                                     NULL)
+        plot_opts$show_stats <- isolate(input$sal_show_stats)
+        if (isTRUE(isolate(input$sal_fixed_axes))) plot_opts$xylim <- 2
+      }
+
       harpVis:::plot_spatial_verif(verif_data, {{score}}, filter_by = filter_by,
                                    plot_num_cases = isolate(input$showcases),
-                                   plot_opts = list(ref_model   = ref_model,
-                                                    nact_scores = nact_score,
-                                                    fss_average = fss_average))
+                                   plot_opts = plot_opts)
     } else {
       return()
     }

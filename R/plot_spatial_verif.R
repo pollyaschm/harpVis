@@ -165,8 +165,8 @@ plot_spatial_verif <- function(
   }
 
   # This should be done after filtering
-  used_models <- paste(unique(plot_data$model), sep = "-")
-  used_params <- paste(unique(plot_data$prm), sep = "-")
+  used_models <- paste(unique(plot_data$model), collapse = "-")
+  used_params <- paste(unique(plot_data$prm), collapse = "-")
 
   if (is.element("leadtime", names(plot_data)) && length(unique(plot_data$leadtime)) > 1) {
     message("Multiple leadtimes found: ", paste(unique(plot_data$leadtime), collapse = " "))

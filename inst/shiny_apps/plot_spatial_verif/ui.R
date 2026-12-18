@@ -133,6 +133,21 @@ ui <- shiny::tags$html(
 					    selected = "mean"),
                 ),
             
+	        # SAL plotting options
+                conditionalPanel(
+                  condition = "input.score == 'SAL'",
+                  selectInput("sal_facet", "SAL: separate plots by",
+                              choices = list("None (all in one)" = "none",
+                                             "Model"             = "model",
+                                             "Lead time"         = "leadtime",
+                                             "Model and lead time" = "both"),
+                              selected = "none"),
+                  checkboxInput("sal_fixed_axes", "SAL: fixed S/A axes (-2 to 2)", FALSE),
+                  checkboxInput("sal_show_stats", "SAL: show median/mean", FALSE),
+                ),
+
+                 # Input: Select cycles
+
                 # Input: Select cycles
                 selectInput("cycle", "Select cycles",
                             choices = list("NA" = 1),
