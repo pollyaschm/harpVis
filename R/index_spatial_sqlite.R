@@ -20,7 +20,7 @@ index_spatial_sqlite <- function(root) {
 		      path = character()))
   }
   data.frame(
-    type   = parts[, 1]
+    type   = parts[, 1],
     month  = parts[, 2],
     domain = parts[, 3],
     range  = parts[, 4],
