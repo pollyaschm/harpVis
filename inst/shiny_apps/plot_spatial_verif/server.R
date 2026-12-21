@@ -107,7 +107,6 @@ server <- function(input, output, session) {
   # <type>/<YYYYMM>/<domain>/<range>/<run>/<file>.sqlite
   use_tree <- !is.null(app_start_dir) &&
     isFALSE(shiny::getShinyOption("full_dir_navigation"))
-  default_type <- c("continuous", "continous")
 
   if (use_tree) {
 
@@ -140,8 +139,7 @@ server <- function(input, output, session) {
         updateSelectInput(session, id, choices = choices, selected = sel)
       }
 
-      shiny::observe(keep_selected("file_type",   choices_for("type", character(0)),
-                                   default = default_type))
+      shiny::observe(keep_selected("file_type",   choices_for("type", character(0))))
       shiny::observe(keep_selected("file_domain", choices_for("domain", "type")))
       shiny::observe(keep_selected("file_range",  choices_for("range",  c("type", "domain"))))
       shiny::observe(keep_selected("file_run",    choices_for("run",    c("type", "domain", "range"))))
@@ -217,10 +215,8 @@ server <- function(input, output, session) {
     if (use_tree) {
       # initial choices are set here, later updates come from the observers
       types <- sort(unique(shiny::isolate(file_index())$type))
-      type0 <- intersect(default_type, types)
       shiny::tagList(
-        selectInput("file_type", "Verification type", choices = types,
-                    selected = if (length(type0) > 0) type0[1]),
+        selectInput("file_type", "Verification type", choices = types),
         fluidRow(
           column(6, selectInput("file_domain", "Domain",     choices = NULL)),
           column(6, selectInput("file_range",  "Lead range", choices = NULL))
