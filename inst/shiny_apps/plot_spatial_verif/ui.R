@@ -144,25 +144,12 @@ ui <- shiny::tags$html(
                   checkboxInput("sal_show_stats", "SAL: show median/mean", FALSE),
                 ),
 
-                 # Input: Select cycles
-
-                # Input: Select cycles
-                selectInput("cycle", "Select cycles",
-                            choices = list("NA" = 1),
-                            selected = 1,
-                            multiple = TRUE),
-
                 # Input: Select leadtimes
                 selectInput("leadtime", "Select leadtimes (hours)",
                               choices = list("NA" = 1),
                                         selected = 1,
                                         multiple = TRUE),
 
-                # Input: Select param
-                selectInput("param", "Select parameter",
-                              choices = list("NA" = 1),
-                                        selected = 1),
-            
                 # Input: Show num cases if applicable
                 checkboxInput("showcases","Show number of cases",FALSE),
 

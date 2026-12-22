@@ -50,17 +50,8 @@ update_options <- function(input,scores,session,st_only=F) {
     #TODO: this function might need a more appropriate name
     if (!st_only) {
     dates  <- unique(input$dates) %>% sort()
-    cycles <- sort(unique(input$fcst_cycle))
     models <- sort(unique(input$model))
     ref_models <- c("NA",models)
-    params <- unique(input$prm)
-    params_pcp <- params[grepl("AccPcp",params,fixed=T)]
-    params_oth <- params[!grepl("AccPcp",params,fixed=T)]
-    if (length(params_pcp) > 0){
-      params_ord <- order(as.numeric(gsub("h","",gsub("AccPcp","",params_pcp))))
-      params_pcp <- params_pcp[params_ord]
-    }
-    params    <- c(params_pcp,params_oth)
     leadtimes <- sort(unique(input$leadtime)/3600)
     updateSelectInput(session,'score',      choices=c(scores),
                                                 selected=c(scores)[1])
@@ -73,13 +64,8 @@ update_options <- function(input,scores,session,st_only=F) {
     updateSelectInput(session,'ref_model',
                       choices=c(ref_models),
                       selected=c(ref_models)[1])
-    updateSelectInput(session,'cycle',
-                      choices = c(cycles),
-                      selected = c(cycles))
     updateSelectInput(session,'leadtime',   choices=c(leadtimes),
                                                 selected = c(leadtimes))
-    updateSelectInput(session,'param',      choices=c(params),
-                                                selected=c(params)[1])
     }
     if ("scale" %in% names(input)) {
       scales <- sort(unique(input$scale))
@@ -210,11 +196,9 @@ server <- function(input, output, session) {
       ref_model    <- isolate(input$ref_model)
       fss_average  <- isolate(input$fss_average)
       leadtimes    <- isolate(input$leadtime)
-      cycles       <- isolate(input$cycle)
       fcdate_range <- isolate(input$dates)
   #    thresholds <- isolate(input$threshold) #TODO, coming with plotting options
   #    scales     <- isolate(input$scale)         #TODO, coming with plotting options
-      params       <- isolate(input$param)
       
       fcbdate <- fcdate_range[1]
       fcedate <- fcdate_range[2]
@@ -223,11 +207,9 @@ server <- function(input, output, session) {
       filter_by <- vars(
         model    %in% models, 
         leadtime %in% leadtimes,
-        fcst_cycle %in% cycles,
         as_date(fcdate) >= as_date(fcbdate) & as_date(fcdate) <= as_date(fcedate),
   #      threshold   %in% thresholds,         #TODO, dependent on score 
   #      scale   %in% scales,                 #TODO, dependent on score 
-        prm      %in% params,
       )
       #plot_opts = ...                        # TODO, include plotting options to interface
       if ("scale" %in% names(verif_data)) {
