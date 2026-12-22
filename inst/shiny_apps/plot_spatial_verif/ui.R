@@ -52,7 +52,7 @@ ui <- shiny::tags$html(
 
       shiny::includeCSS(css_file),
 
-      #harpVis::options_barUI("options_bar"),
+      harpVis::spatial_options_barUI("options_bar"),
 
       #shiny::fluidRow(
       #  harpVis::group_selectorsUI("group_selectors")
@@ -69,9 +69,6 @@ ui <- shiny::tags$html(
         # Sidebar panel for inputs ----
         sidebarPanel(width = 3,
 
-    		    # Input: Select a file ----
-    		    shiny::uiOutput("frt"),
-    		    
       		  # Indicate what file is chosen
       		  br(),
       		  h5(shinycssloaders::withSpinner(shiny::textOutput("inputfile"))),

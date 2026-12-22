@@ -101,144 +101,27 @@ server <- function(input, output, session) {
   ############################################################
   # LOAD DATA                                                #
   ############################################################
-  app_start_dir <- shiny::getShinyOption("app_start_dir")
-
-  # dropdown selection based on the folder structure
-  # <type>/<YYYYMM>/<domain>/<range>/<run>/<file>.sqlite
-  use_tree <- !is.null(app_start_dir) &&
-    isFALSE(shiny::getShinyOption("full_dir_navigation"))
-
-  if (use_tree) {
-
-      file_index <- shiny::reactiveVal(harpVis::index_spatial_sqlite(app_start_dir))
-      shiny::observeEvent(input$rescan, {
-        file_index(harpVis::index_spatial_sqlite(app_start_dir))
-      })
-
-      # rows of the index matching the selections for the given columns
-      sel_index <- function(cols) {
-        idx <- file_index()
-        for (col in cols) {
-          val <- input[[paste0("file_", col)]]
-          if (length(val) == 0) return(idx[0, , drop = FALSE])
-          idx <- idx[idx[[col]] %in% val, , drop = FALSE]
-        }
-        idx
-      }
-      choices_for <- function(target, upstream) {
-        sort(unique(sel_index(upstream)[[target]]))
-      }
-      # update choices, keeping the current selection where still valid;
-      # otherwise use `default` if available, else the first (or latest) choice
-      keep_selected <- function(id, choices, multiple = FALSE, default = NULL) {
-        sel <- intersect(shiny::isolate(input[[id]]), choices)
-        if (length(sel) == 0) sel <- intersect(default, choices)
-        if (length(sel) == 0 && length(choices) > 0) {
-          sel <- if (multiple) tail(choices, 1) else choices[1]
-        }
-        updateSelectInput(session, id, choices = choices, selected = sel)
-      }
-
-      shiny::observe(keep_selected("file_type",   choices_for("type", character(0))))
-      shiny::observe(keep_selected("file_domain", choices_for("domain", "type")))
-      shiny::observe(keep_selected("file_range",  choices_for("range",  c("type", "domain"))))
-      shiny::observe(keep_selected("file_run",    choices_for("run",    c("type", "domain", "range"))))
-      shiny::observe(keep_selected("file_param",  choices_for("param",  c("type", "domain", "range", "run"))))
-      shiny::observe(keep_selected("file_month",  choices_for("month",  c("type", "domain", "range", "run", "param")),
-                                   multiple = TRUE))
-
-      filein  <- shiny::reactiveVal()
-      getData <- shiny::reactiveVal()
-      shiny::observeEvent(input$loadfiles, {
-        idx <- sel_index(c("type", "domain", "range", "run", "param", "month"))
-        if (nrow(idx) == 0) {
-          shiny::showNotification("No sqlite files match the selection.", type = "warning")
-          return()
-        }
-        dat <- shiny::withProgress(
-          message = paste("Reading", nrow(idx), "file(s)"),
-          read_sql_multi(idx$path)
-        )
-        filein(data.frame(name = basename(idx$path), datapath = idx$path))
-        getData(dat)
-      })
-
-  } else if (!is.null(app_start_dir)) {
- 
-      if (dir.exists(app_start_dir)) {
-        volumes <- unclass(fs::path(app_start_dir))
-        names(volumes)[1] <- app_start_dir
-      } else {
-        stop("app_start_dir not found on the system")
-      }
-      shinyFiles::shinyFileChoose(input,
-                                  'filein',
-                                  roots = volumes,
-                                  filetypes = c('sqlite'))
-      filein <- shiny::reactiveVal()
-      shiny::observeEvent(input$filein, {
-        filein(shinyFiles::parseFilePaths(volumes, input$filein))
-      })
-      
-      getData <- shiny::reactiveVal()
-      shiny::observeEvent(filein(),{
-        shiny::req(filein())
-	 if (nrow(filein()) == 1) {
-          getData(read_sql((filein()$datapath)))
-        } else {
-          return()
-        }
-      })
-      
-  } else {
-    
-    getData <- reactive({
-      if(is.null(input$filein)) return(NULL)
-      read_sql(input$filein$datapath)
-    })
-    filein <- shiny::reactiveVal()
-    shiny::observeEvent(input$filein, {
-      filein(input$filein)
-    })
   
-  }
-  
+  # File selection (options bar at the top of the app)
+  filein  <- shiny::callModule(harpVis::spatial_options_bar, "options_bar")
+
+  getData <- shiny::reactiveVal()
+  shiny::observeEvent(filein(), {
+    shiny::req(filein())
+    if (nrow(filein()) < 1) return()
+    getData(
+      shiny::withProgress(
+        message = paste("Reading", nrow(filein()), "file(s)"),
+        read_sql_multi(filein()$datapath)
+      )
+    )
+  })
+
   output$inputfile <- shiny::renderText({
     if (isTRUE(nrow(filein()) > 1)) {
       paste0("Selected: ", nrow(filein()), " files")
     } else {
       paste0("Selected file: ",as.character(filein()$name))
-    }
-  })
-
-  output$frt <- shiny::renderUI({
-    if (use_tree) {
-      # initial choices are set here, later updates come from the observers
-      types <- sort(unique(shiny::isolate(file_index())$type))
-      shiny::tagList(
-        selectInput("file_type", "Verification type", choices = types),
-        fluidRow(
-          column(6, selectInput("file_domain", "Domain",     choices = NULL)),
-          column(6, selectInput("file_range",  "Lead range", choices = NULL))
-        ),
-        fluidRow(
-          column(6, selectInput("file_run",   "Run",       choices = NULL)),
-          column(6, selectInput("file_param", "Parameter", choices = NULL))
-        ),
-        selectInput("file_month", "Months", choices = NULL, multiple = TRUE),
-        actionButton("loadfiles", "Load data"),
-        actionButton("rescan", "Rescan folders")
-      )
-    } else if (!is.null(app_start_dir)){
-      shinyFiles::shinyFilesButton("filein",
-                                   "Select a file",
-                                   title = "Select a harpSpatial sqlite file",
-                                   multiple = FALSE,
-                                   buttonType = "default",
-                                   viewtype = "detail")
-    } else {
-      shiny::fileInput("filein", "Choose file (sqlite)",
-                multiple = FALSE, accept = c(".sqlite"))
     }
   })
 

@@ -18,7 +18,7 @@
 shiny_plot_spatial_verif <- function(
   start_dir           = NULL,
   full_dir_navigation = TRUE,
-  theme               = c("light", "dark", "white"),
+  theme               = c("dark", "light", "white"),
   online              = TRUE,
   ...
 ) {
