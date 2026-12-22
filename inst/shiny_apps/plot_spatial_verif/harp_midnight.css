@@ -132,6 +132,13 @@ dashboard-panel:hover {
   transform: scale(1.1);
 }
 
+/* sidebarPanel - for harpSpatial */
+.well {
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: none;
+}
+
 #dashboard:hover {
   background-color: #081D3E;
 }
